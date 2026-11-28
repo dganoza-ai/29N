@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test 29N en grupo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: cercano, de grupo de amigos, neutral y claro.
+IDEA: una papeleta / hemiciclo del Congreso que se llena con vuestras respuestas.
+PICTURE: hemiciclo de puntos pastel en la portada; en resultados, barras grandes por partido.
+COLOUR and TYPE: lavanda pálida, tinta berenjena, melocotón como acento; Plus Jakarta Sans.
+LAYOUT: una columna de móvil (máx 760px), tarjetas planas, sticky solo la barra de progreso.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#F5F1FB,#16131D);--card:light-dark(#FFFFFF,#211C2B);--ink:light-dark(#241B35,#EEE8F8);
+--mut:light-dark(#6B6280,#A79FB8);--line:light-dark(#E4DDF0,#332C40);--acc:light-dark(#FF9F8A,#FF9F8A);
+--accs:light-dark(#FFE3DA,#4A2C27);--mint:light-dark(#D3EEE6,#1F3A33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:24px 18px 64px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0;text-wrap:balance;font-weight:800;letter-spacing:-.02em}
+h2{font-size:22px;line-height:1.2;margin:36px 0 10px;font-weight:800}
+h3{font-size:16px;margin:0;line-height:1.35}
+p{margin:12px 0 0}.mut{color:var(--mut)}.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:2px solid var(--ink);background:none;padding:10px 16px;font-weight:700}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);width:100%;margin-top:18px;font-size:17px;padding:14px}
+.ghost{border:0;color:var(--mut);text-decoration:underline;text-underline-offset:3px;padding:10px 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],textarea{width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px}
+.hemi{display:block;width:100%;max-width:520px;margin:18px auto 0}
+.facts{list-style:none;padding:0;margin:18px 0 0}.facts li{padding:10px 0;border-top:1px solid var(--line)}
+/* Quiz */
+.top{position:sticky;top:0;background:var(--bg);padding:10px 0 8px;z-index:2}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.q{font-size:clamp(22px,5.4vw,30px);line-height:1.2;font-weight:800;margin:26px 0 0;min-height:4.8em;text-wrap:balance}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);display:flex;gap:12px;align-items:center;font-weight:600}
+.opt b{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--accs)}.opt[aria-pressed=true] b{background:var(--acc)}
+.nav{display:flex;justify-content:space-between;margin-top:14px}
+/* Resultados */
+.bar{margin-top:14px}.bar .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.bar .h strong{font-size:19px}.pct{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.track{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin-top:6px}.track i{display:block;height:100%;border-radius:7px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:14px}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{color:var(--mut);font-weight:600}
+td.best{font-weight:800}td.best::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-left:5px;vertical-align:middle}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{padding:14px 0;font-weight:700;cursor:pointer;min-height:44px}
+.item{padding:12px 0 16px}
+.axis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+.cell{min-height:50px;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;font-size:11px;font-weight:700;text-align:center;border:2px solid transparent}
+.cell.you{border-color:var(--ink);background:var(--accs)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:3px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:15px;background:var(--mint);border-radius:12px;padding:12px;word-break:break-all;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font-size:clamp(20px,5vw,28px);line-height:1.1;font-weight:800}
+.kpi span{font-size:13px;color:var(--mut)}
+.dist{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:8px;background:var(--line)}
+.dist i{display:block;height:100%}
+.people li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.people{list-style:none;padding:0;margin:8px 0 0}
+.note{font-size:14px;margin-top:8px;color:var(--mut)}
+.ok{color:light-dark(#1F7A5C,#7FD8B6);font-weight:700}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child{grid-column:span 2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+{
+const P=[{n:'PP',c:'#3B8FD9'},{n:'PSOE',c:'#E5484D'},{n:'Vox',c:'#5DB33A'},{n:'Frente Amplio',c:'#E0559A'},{n:'Podemos',c:'#7B4BB7'}];
+// p = postura de [PP, PSOE, Vox, Frente Amplio, Podemos] de -2 (muy en contra) a +2 (muy a favor)
+const Q=[
+{b:'Vivienda',t:'El Gobierno debe poner un tope por ley al precio del alquiler en las zonas donde está más caro.',p:[-2,2,-2,2,2],n:'PSOE: congelar subidas por encima del índice en zonas tensionadas. Frente Amplio: tope ligado a la renta del barrio. Podemos: bajar alquileres un 40%. PP y Vox: derogar la Ley de Vivienda.'},
+{b:'Vivienda',t:'Se deben expropiar viviendas a grandes propietarios y fondos para convertirlas en alquiler público.',p:[-2,-1,-2,2,2],n:'Frente Amplio: expropiación por fases, empezando por quien tiene más de 1.000 pisos. Podemos: expropiación temporal de uso. PSOE opta por un impuesto a grandes tenedores (postura estimada). PP y Vox, en contra.'},
+{b:'Vivienda',t:'Una vivienda okupada debe poder recuperarse en 24-48 horas.',p:[2,-1,2,-2,-2],n:'PP: 48 h con orden judicial. Vox: 24 h y delito de «inquiokupación». PSOE, Frente Amplio y Podemos no lo recogen: postura estimada.'},
+{b:'Inmigración',t:'Los españoles deben tener prioridad sobre los extranjeros en ayudas sociales y vivienda pública.',p:[1,-2,2,-2,-2],n:'Vox: «prioridad nacional». PP: criterios de prioridad por empadronamiento y cotización, no solo por nacionalidad. PSOE, Frente Amplio y Podemos lo rechazan (estimado).'},
+{b:'Inmigración',t:'Hay que regularizar a los inmigrantes sin papeles que ya viven y trabajan en España.',p:[-2,2,-2,2,2],n:'PP: prohibir por ley las regularizaciones masivas. Vox: además eliminar el arraigo y aplicar la «remigración». PSOE, Frente Amplio y Podemos, a favor (estimado por su trayectoria).'},
+{b:'Inmigración',t:'Los extranjeros condenados por delitos graves o que reinciden deben ser expulsados.',p:[2,0,2,-1,-1],n:'PP y Vox lo llevan en su programa. Para PSOE, Frente Amplio y Podemos es una postura estimada.'},
+{b:'Economía',t:'Las grandes fortunas, la banca y las grandes empresas deben pagar más impuestos.',p:[-2,2,-2,2,2],n:'PSOE: impuesto progresivo a grandes fortunas. Frente Amplio: mínimo del 2% a patrimonios de más de 1 M€ y 20% efectivo a grandes empresas. Podemos: impuestos permanentes a banca y energéticas. PP y Vox apuestan por bajar impuestos.'},
+{b:'Economía',t:'Prefiero que bajen los impuestos, aunque haya algo menos de dinero para servicios públicos.',p:[2,-1,2,-2,-2],n:'PP: IRPF ajustado a la inflación y rebaja fuerte a menores de 35. Vox: bajar IRPF, IVA y Sociedades. PSOE, Frente Amplio y Podemos priorizan financiar servicios (PSOE, estimado).'},
+{b:'Economía',t:'La jornada laboral debe bajar a 37,5 horas o menos, sin reducir el sueldo.',p:[-2,2,-2,2,2],n:'PSOE: 37,5 h y avanzar a 35. Frente Amplio: 32 h. Podemos: 30 h. PP y Vox no lo proponen (estimado).'},
+{b:'Servicios',t:'La sanidad pública debe funcionar solo con medios públicos, sin conciertos con empresas privadas.',p:[-2,0,-1,2,2],n:'Vox acepta colaboración público-privada para reducir listas de espera. Frente Amplio quiere el 8% del PIB para sanidad pública. El resto, postura estimada.'},
+{b:'Energía y clima',t:'Las centrales nucleares deben seguir abiertas más allá del calendario de cierre.',p:[2,-1,2,-2,-2],n:'PP: pausar el cierre en sus primeros 100 días. Vox: derogar el calendario y estudiar nuevas centrales. PSOE apuesta por un 81% de renovables en 2030. Frente Amplio y Podemos, en contra (estimado).'},
+{b:'Energía y clima',t:'España debe seguir aplicando las políticas climáticas europeas, aunque encarezcan algunas cosas.',p:[0,2,-2,2,1],n:'Vox rechaza el Pacto Verde y la Agenda 2030. El PP pide flexibilizarlas. PSOE, Frente Amplio y Podemos las defienden (estimado).'},
+{b:'Estado y sociedad',t:'España debe aumentar su gasto en defensa, como pide la OTAN.',p:[2,0,1,-2,-2],n:'Podemos: salir de la OTAN y congelar el gasto militar. Para el resto, postura estimada por su trayectoria.'},
+{b:'Estado y sociedad',t:'Cataluña y el País Vasco deberían tener más autogobierno y una financiación propia.',p:[-2,1,-2,1,1],n:'PP: financiación multilateral igual para todas las comunidades y recuperar el delito de sedición. Vox, en contra. PSOE, Frente Amplio y Podemos, más abiertos (estimado).'},
+{b:'Estado y sociedad',t:'Cualquier persona debe poder cambiar su sexo en el registro civil con solo declararlo.',p:[-2,1,-2,2,2],n:'Es la «autodeterminación» de la Ley Trans de 2023. El PP propone quitarla. Vox, en contra. PSOE (con debate interno), Frente Amplio y Podemos, a favor (estimado).'}
+];
+const BL=[...new Set(Q.map(q=>q.b))];
+const LAB=['Muy en contra','En contra','Neutral / depende','A favor','Muy a favor'];
+const KEY='test29n_v1',GKEY='test29n_grupo';
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tag=(i)=>`<span class="tag"><i class="dot" style="background:${P[i].c}"></i>${P[i].n}</span>`;
+let S={v:'intro',i:0,a:[],name:''};
+let pasted=[],dbRows=[],ownerCodes=[],db=null,me=null,canW=null,isOwner=false,dbNote='',saveNote='';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.a))S=Object.assign(S,s,{v:s.v==='q'?'q':s.v||'intro'});}catch(e){}
+try{pasted=JSON.parse(localStorage.getItem(GKEY)||'[]')||[];}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveP=()=>{try{localStorage.setItem(GKEY,JSON.stringify(pasted))}catch(e){}};
+const enc=a=>Q.map((_,k)=>typeof a[k]==='number'?String(a[k]+2):'x').join('');
+const dec=s=>s.split('').map(ch=>ch==='x'?null:+ch-2);
+const codeOf=(name,a)=>`29N|${(name||'Anónimo').replace(/\|/g,'').slice(0,30)}|${enc(a)}`;
+const parse=txt=>{const out=[],re=/29N\|([^|\n]{1,30})\|([0-4x]{15})/g;let m;while(m=re.exec(txt))out.push({name:m[1].trim(),c:m[2]});return out};
+const count=a=>a.filter(x=>typeof x==='number').length;
+function score(a,b){return P.map((_,pi)=>{let s=0,n=0;Q.forEach((q,k)=>{if(typeof a[k]!=='number'||(b&&q.b!==b))return;s+=Math.abs(a[k]-q.p[pi]);n++});return n?Math.round(100*(1-s/(4*n))):null})}
+const order=sc=>sc.map((v,i)=>({i,v})).sort((x,y)=>y.v-x.v);
+function hemi(){let h='',k=0;const cols=['#FF9F8A','#C9B6F2','#9ED9C8','#FFD48A','#F5B3D0'];
+for(let r=0;r<5;r++){const R=90+r*26,n=13+r*5;for(let j=0;j<n;j++){const t=Math.PI*(1-j/(n-1)),x=260+R*Math.cos(t),y=230-R*Math.sin(t);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${cols[(j+r*2)%5]}"/>`;k++}}
+return `<svg class="hemi" viewBox="0 0 520 250" role="img" aria-label="Hemiciclo decorativo del Congreso">${h}<rect x="200" y="200" width="120" height="34" rx="10" fill="var(--ink)"/><text x="260" y="223" text-anchor="middle" font-size="15" font-weight="800" fill="var(--bg)">29 · N</text></svg>`}
+
+function intro(){const n=count(S.a),resume=n>0&&n<Q.length;
+app.innerHTML=`<h1>¿Con qué partido coincidimos más?</h1>${hemi()}
+<p>${Q.length} preguntas cortas sobre vivienda, inmigración, impuestos, trabajo, energía y modelo de Estado. Al final ves tu afinidad con cada partido y la del grupo.</p>
+<div class="legend">${P.map((_,i)=>tag(i)).join('')}</div>
+<label class="sm mut" for="nm" style="display:block;margin-top:20px">Tu nombre (para el dashboard del grupo)</label>
+<input type="text" id="nm" maxlength="30" autocomplete="given-name" placeholder="Ej.: Diego" value="${esc(S.name)}">
+<button class="pri" data-a="start">${resume?'Seguir donde lo dejaste':(n===Q.length?'Ver mi resultado':'Empezar · 3 minutos')}</button>
+${n?'<button class="ghost" data-a="reset">Empezar de cero</button>':''}
+<button class="ghost" data-a="grupo">Ver el dashboard del grupo →</button>
+<ul class="facts sm mut"><li>Posturas sacadas de los programas del 29-N (PP 10/11, Vox 12/11, PSOE 15/11, Frente Amplio y Podemos) y de su trayectoria. Donde el programa no lo dice, la postura está marcada como «estimada».</li><li>Mide coincidencia en estos temas. No es una recomendación de voto.</li></ul>`}
+
+function quiz(){const q=Q[S.i],v=S.a[S.i];
+app.innerHTML=`<div class="top"><div class="row" style="justify-content:space-between"><b>${q.b}</b><span class="mut sm">${S.i+1} de ${Q.length}</span></div><div class="prog"><i style="width:${100*S.i/Q.length}%"></i></div></div>
+<p class="q">${q.t}</p>
+<div class="opts" role="group" aria-label="Tu postura">${[2,1,0,-1,-2].map(x=>`<button class="opt" data-v="${x}" aria-pressed="${v===x}"><b></b>${LAB[x+2]}</button>`).join('')}</div>
+<div class="nav"><button class="ghost" data-a="back" ${S.i?'':'style="visibility:hidden"'}>← Anterior</button><button class="ghost" data-a="skip">No lo sé, saltar</button></div>`}
+
+function result(){const n=count(S.a);
+if(n<5){app.innerHTML=`<h1>Faltan respuestas</h1><p>Llevas ${n} de ${Q.length}. Con menos de 5 el resultado no dice nada.</p><button class="pri" data-a="toq">Volver a las preguntas</button>`;return}
+const sc=score(S.a),o=order(sc),top=o[0],gap=o[0].v-o[1].v;
+const head=gap<=3?`${P[o[0].i].n} y ${P[o[1].i].n}, casi empatados`:`Coincides sobre todo con ${P[top.i].n}`;
+const code=codeOf(S.name,S.a);
+const rows=BL.map(b=>{const s=score(S.a,b);if(s[0]===null)return `<tr><td>${b}</td><td colspan="5" class="mut">Sin respuestas</td></tr>`;const mx=Math.max(...s);return `<tr><td>${b}</td>${s.map(x=>`<td class="${x===mx?'best':''}">${x}%</td>`).join('')}</tr>`}).join('');
+const per=BL.map(b=>`<details><summary>${b}</summary>${Q.map((q,k)=>{if(q.b!==b)return'';const u=S.a[k];
+return `<div class="item"><h3>${q.t}</h3><div class="axis">${[-2,-1,0,1,2].map(x=>`<div class="cell${u===x?' you':''}">${u===x?'<span>Tú</span>':''}${P.map((p,i)=>q.p[i]===x?`<span><i class="dot" style="background:${p.c};width:8px;height:8px"></i> ${p.n==='Frente Amplio'?'FA':p.n}</span>`:'').join('')}</div>`).join('')}</div><div class="ends"><span>En contra</span><span>${typeof u==='number'?'':'Sin respuesta'}</span><span>A favor</span></div><p class="sm mut">${q.n}</p></div>`}).join('')}</details>`).join('');
+app.innerHTML=`<p class="mut sm">${esc(S.name||'Tu resultado')} · ${n} respuestas</p><h1>${head}</h1>
+${o.map(r=>`<div class="bar"><div class="h"><strong>${tag(r.i)}</strong><span class="pct">${r.v}%</span></div><div class="track"><i style="width:${r.v}%;background:${P[r.i].c}"></i></div></div>`).join('')}
+<p class="sm mut">100% = coincidir en todo, también en la intensidad. Por debajo del 50% hay más desacuerdo que acuerdo.</p>
+<div class="card"><h3>Comparte tu resultado con el grupo</h3>
+<p class="sm mut" id="savest">${saveNote||'Copia tu código y mándalo al grupo de WhatsApp. Quien tenga el dashboard lo pega y salís todos juntos.'}</p>
+<div class="code" id="code">${esc(code)}</div>
+<div class="row" style="margin-top:12px"><button data-a="copy">Copiar código</button><button data-a="grupo">Ver dashboard del grupo</button></div><p class="note" id="copied"></p></div>
+<h2>Por temas</h2><div class="scroll"><table><thead><tr><th></th>${P.map(p=>`<th>${p.n==='Frente Amplio'?'FA':p.n}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+<h2>Pregunta a pregunta</h2><p class="sm mut">Dónde está cada partido y dónde estás tú, con la fuente de cada postura.</p>${per}
+<button class="pri" data-a="toq">Revisar mis respuestas</button><button class="ghost" data-a="reset">Repetir el test</button>`;
+trySave()}
+
+function people(){const map=new Map();
+const add=(name,c,src)=>{if(!name||!/^[0-4x]{15}$/.test(c))return;const k=name.toLowerCase()+'|'+c;if(!map.has(k))map.set(k,{name,c,src})};
+dbRows.forEach(r=>add(r.name,r.c,'web'));ownerCodes.forEach(r=>add(r.name,r.c,'grupo'));pasted.forEach(r=>add(r.name,r.c,'pegado'));
+if(count(S.a)>=5)add(S.name||'Yo',enc(S.a),'tú');
+return [...map.values()].map(x=>({...x,a:dec(x.c)})).filter(x=>count(x.a)>=5)}
+
+function grupo(){const ps=people(),N=ps.length;
+let body='';
+if(!N)body=`<div class="card"><h3>Todavía no hay resultados</h3><p class="sm mut">Cuando cada persona termine el test, que copie su código y lo mande al grupo. Pégalos abajo (puedes pegar varios de golpe).</p></div>`;
+else{const scs=ps.map(p=>score(p.a)),avg=P.map((_,i)=>Math.round(scs.reduce((s,x)=>s+x[i],0)/N));
+const firsts=P.map(()=>0);scs.forEach(s=>firsts[order(s)[0].i]++);
+const qs=Q.map((q,k)=>{const v=ps.map(p=>p.a[k]).filter(x=>typeof x==='number');if(!v.length)return null;const m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);const d=[0,0,0,0,0];v.forEach(x=>d[x+2]++);return{k,q,m,sd,d,n:v.length}}).filter(Boolean);
+const div=[...qs].sort((a,b)=>b.sd-a.sd),ao=order(avg),fo=order(firsts);
+body=`<div class="kpis"><div class="kpi"><b>${N}</b><span>personas</span></div><div class="kpi"><b style="color:${P[ao[0].i].c}">${P[ao[0].i].n}</b><span>más afinidad media (${ao[0].v}%)</span></div><div class="kpi"><b>${div[0]?div[0].q.b:'—'}</b><span>tema que más os divide</span></div></div>
+<h2>Afinidad media del grupo</h2>${ao.map(r=>`<div class="bar"><div class="h"><strong>${tag(r.i)}</strong><span class="pct">${r.v}%</span></div><div class="track"><i style="width:${r.v}%;background:${P[r.i].c}"></i></div></div>`).join('')}
+<h2>Partido nº 1 de cada uno</h2><div class="card">${fo.filter(r=>r.v).map(r=>`<div class="bar"><div class="h"><span>${tag(r.i)}</span><span class="pct">${r.v} ${r.v===1?'persona':'personas'}</span></div><div class="track"><i style="width:${100*r.v/N}%;background:${P[r.i].c}"></i></div></div>`).join('')}</div>
+<h2>Persona a persona</h2><div class="scroll"><table><thead><tr><th>Nombre</th>${P.map(p=>`<th>${p.n==='Frente Amplio'?'FA':p.n}</th>`).join('')}</tr></thead><tbody>${ps.map((p,j)=>{const s=scs[j],mx=Math.max(...s);return `<tr><td>${esc(p.name)}${p.src==='tú'?' <span class="mut sm">(tú)</span>':''}</td>${s.map(x=>`<td class="${x===mx?'best':''}">${x}%</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+<h2>Donde más y menos coincidís</h2><p class="sm mut">Reparto de respuestas: <span style="color:#E5484D">■</span> muy en contra → <span style="color:#3FA67A">■</span> muy a favor. Ordenado de más dividido a más unánime.</p>
+${div.map(x=>`<div class="card"><h3>${x.q.t}</h3><div class="dist">${x.d.map((c,i)=>c?`<i title="${LAB[i]}: ${c}" style="width:${100*c/x.n}%;background:${['#E5484D','#F4A3A0','#CFC8DA','#93D3B5','#3FA67A'][i]}"></i>`:'').join('')}</div><p class="sm mut">${x.d.map((c,i)=>c?`${LAB[i]}: ${c}`:'').filter(Boolean).join(' · ')}</p></div>`).join('')}`}
+const own=pasted.length?`<ul class="people">${pasted.map((p,j)=>`<li><span>${esc(p.name)}</span><button class="ghost" data-rm="${j}">Quitar</button></li>`).join('')}</ul>`:'';
+app.innerHTML=`<p class="mut sm">Elecciones generales · 29 de noviembre de 2026</p><h1>Dashboard del grupo</h1>${body}
+<h2>Añadir resultados</h2><div class="card"><label class="sm mut" for="paste">Pega aquí los códigos que os mandéis (empiezan por 29N|)</label><textarea id="paste" placeholder="29N|Ximena|430122x31402134"></textarea>
+<div class="row" style="margin-top:10px"><button data-a="addc">Añadir al grupo</button></div><p class="note" id="addn">${esc(dbNote)}</p>${own}</div>
+<button class="pri" data-a="${count(S.a)===Q.length?'res':'home'}">${count(S.a)===Q.length?'Ver mi resultado':'Hacer el test'}</button>
+<p class="sm mut" style="margin-top:20px">Afinidad = distancia media entre cada respuesta y la postura del partido (de −2 a +2). Las preguntas saltadas no cuentan. Es una simplificación de ${Q.length} temas, no de un programa completo.</p>`}
+
+function render(){({intro,q:quiz,res:result,grupo})[S.v]();save()}
+function go(v){S.v=v;if(v==='grupo')try{history.replaceState(null,'','#grupo')}catch(e){}else if(location.hash)try{history.replaceState(null,'',location.pathname)}catch(e){};render();window.scrollTo(0,0)}
+function next(){if(S.i<Q.length-1){S.i++;render()}else go('res')}
+
+app.addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value.slice(0,30);save()}});
+app.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;
+if(el.dataset.v!==undefined){S.a[S.i]=+el.dataset.v;app.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b===el));save();setTimeout(next,200);return}
+if(el.dataset.rm!==undefined){pasted.splice(+el.dataset.rm,1);saveP();syncOwner();render();return}
+switch(el.dataset.a){
+case 'start':S.name=(document.getElementById('nm').value||'').trim().slice(0,30);if(count(S.a)===Q.length)go('res');else{S.v='q';S.i=Math.min(S.a.length,Q.length-1);render()}break;
+case 'reset':S={v:'q',i:0,a:[],name:S.name};saveNote='';render();break;
+case 'back':if(S.i){S.i--;render()}break;
+case 'skip':S.a[S.i]=null;next();break;
+case 'toq':S.v='q';S.i=0;render();break;
+case 'res':go('res');break;case 'home':go('intro');break;case 'grupo':go('grupo');break;
+case 'copy':{const t=document.getElementById('code').textContent,n=document.getElementById('copied');
+try{navigator.clipboard.writeText(t).then(()=>{n.textContent='Copiado. Pégalo en el grupo de WhatsApp.'},()=>{n.textContent='No se ha podido copiar: mantén pulsado el código para copiarlo.'})}catch(err){n.textContent='Mantén pulsado el código para copiarlo.'}break}
+case 'addc':{const got=parse(document.getElementById('paste').value),n=document.getElementById('addn');
+if(!got.length){n.textContent='No he encontrado ningún código válido. Deben empezar por 29N|';break}
+got.forEach(g=>{const i=pasted.findIndex(p=>p.name.toLowerCase()===g.name.toLowerCase());if(i>=0)pasted[i]=g;else pasted.push(g)});
+saveP();dbNote=`Añadidos ${got.length}.`;syncOwner();render();break}
+}});
+
+let lastSaved='';
+async function trySave(){if(!db||!me||canW===false)return;const c=enc(S.a),key=c+'|'+S.name;if(key===lastSaved)return;
+try{await db.doc('respuestas/'+me).set({name:(S.name||'Anónimo').slice(0,30),c,t:Date.now()});lastSaved=key;saveNote='<span class="ok">Guardado en el dashboard del grupo.</span> Si alguien no lo ve, mándale también tu código.';
+const st=document.getElementById('savest');if(st)st.innerHTML=saveNote}catch(e){canW=false}}
+async function syncOwner(){if(!db||!isOwner)return;try{await db.doc('grupo/codigos').set({list:pasted.slice(0,200)})}catch(e){}}
+
+if(location.hash==='#grupo')S.v='grupo';
+render();
+(async()=>{try{if(!window.claude||!window.claude.use)return;db=await window.claude.use('db');const u=await window.claude.use('user');if(!db)return;
+if(u){try{me=await u.id()}catch(e){}try{isOwner=!!(await u.isOwner())}catch(e){}try{const w=await u.can('data.write');if(w===false&&!isOwner)canW=false}catch(e){}}
+const tm=setTimeout(()=>{dbNote='El guardado automático no responde ahora mismo; los códigos siguen funcionando.';if(S.v==='grupo')render()},10000);
+db.collection('respuestas').onSnapshot(s=>{clearTimeout(tm);dbRows=s.docs.map(d=>{const x=d.data()||{};return{name:String(x.name||'').slice(0,30),c:String(x.c||'')}});if(S.v==='grupo')render()},()=>clearTimeout(tm));
+db.doc('grupo/codigos').onSnapshot(d=>{const x=d.exists?d.data():null;ownerCodes=x&&Array.isArray(x.list)?x.list.map(r=>({name:String(r.name||'').slice(0,30),c:String(r.c||'')})):[];if(S.v==='grupo')render()},()=>{});
+if(S.v==='res')trySave()}catch(e){}})();
+}
+</script>
+</body>
+</html>
